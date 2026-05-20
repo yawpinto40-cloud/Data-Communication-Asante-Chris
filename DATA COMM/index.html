@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Communication | PUIT25120006</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=Literata:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a26;
+      --border: #2a2a40;
+      --accent: #e8c547;
+      --accent2: #5bc8af;
+      --accent3: #c45bc8;
+      --text: #e8e8f0;
+      --muted: #7a7a9a;
+      --heading: #Playfair Display, serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Literata', Georgia, serif;
+      font-size: 17px;
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 900;
+      background: rgba(10,10,15,0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+    }
+
+    .nav-brand {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0;
+      list-style: none;
+    }
+
+    .nav-links li { position: relative; }
+
+    .nav-links a {
+      display: block;
+      padding: 0.5rem 1.1rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* dropdown */
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%; left: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      min-width: 180px;
+      flex-direction: column;
+      z-index: 999;
+    }
+
+    .nav-links li:hover .dropdown-menu { display: flex; }
+
+    .dropdown-menu a {
+      padding: 0.6rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.68rem;
+    }
+
+    .dropdown-menu a:last-child { border-bottom: none; }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #home::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(232,197,71,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    #home::after {
+      content: '';
+      position: absolute;
+      bottom: -200px; left: -100px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(91,200,175,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .hero-text .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .hero-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-text h1 span { color: var(--accent); }
+
+    .hero-text .student-id {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent2);
+      letter-spacing: 0.12em;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .hero-text p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 440px;
+    }
+
+    .hero-cta {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 1.6rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0a0f;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--accent);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--accent2);
+      border-color: var(--accent2);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent2);
+      color: #0a0a0f;
+    }
+
+    /* Profile Card */
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+    }
+
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: 2rem;
+      width: 60px; height: 3px;
+      background: var(--accent);
+    }
+
+    .profile-img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 1.5rem;
+      background: var(--border);
+      /* SVG placeholder avatar */
+    }
+
+    .profile-img-wrap {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .profile-details dt {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 1rem;
+    }
+
+    .profile-details dd {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 6rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2.5rem;
+      line-height: 1.15;
+    }
+
+    /* ── TOPICS GRID ── */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .topic-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.8rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .topic-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+
+    .topic-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+
+    .topic-card:hover::after { width: 100%; }
+
+    .topic-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: var(--border);
+      position: absolute;
+      top: 1rem; right: 1.2rem;
+    }
+
+    .topic-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+
+    .topic-card p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ── TELEGRAPH DIAGRAM ── */
+    .diagram-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2.5rem;
+      margin: 2rem 0;
+    }
+
+    .diagram-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent2);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    /* ── VIDEO SECTION ── */
+    .video-wrap {
+      aspect-ratio: 16/9;
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+
+    .video-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* ── INSPIRATION ── */
+    .inspo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .inspo-quote {
+      background: var(--card);
+      border-left: 3px solid var(--accent);
+      padding: 2rem;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--text);
+      grid-column: 1 / -1;
+    }
+
+    .inspo-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.8rem;
+    }
+
+    .inspo-item h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+      font-size: 1.1rem;
+    }
+
+    .inspo-item p { color: var(--muted); font-size: 0.9rem; }
+
+    /* ── RESOURCES ── */
+    .resources-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .resource-item {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.2rem 1.6rem;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .resource-item:hover {
+      border-color: var(--accent2);
+      background: var(--surface);
+    }
+
+    .resource-icon {
+      width: 40px; height: 40px;
+      background: var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.2rem;
+    }
+
+    .resource-info strong {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent2);
+      letter-spacing: 0.08em;
+    }
+
+    .resource-info span { font-size: 0.85rem; color: var(--muted); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    footer span { color: var(--accent); }
+
+    /* ── SECTION DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 2rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-text, .profile-card {
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .profile-card { animation-delay: 0.2s; }
+
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .inspo-grid { grid-template-columns: 1fr; }
+      .inspo-quote { grid-column: 1; }
+      nav { padding: 0 1rem; }
+      .nav-links a { padding: 0.5rem 0.6rem; font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════ NAV ══════════════════════ -->
+<nav>
+  <div class="nav-brand">DataComm &mdash; PUIT25120006</div>
+  <ul class="nav-links">
+    <!-- Menu 1: Main -->
+    <li><a href="#home">Home</a></li>
+
+    <!-- Menu 2: Dropdown — Topics -->
+    <li>
+      <a href="#topics">Topics ▾</a>
+      <div class="dropdown-menu">
+        <a href="#topics">All Topics</a>
+        <a href="#telegraph">Telegraph</a>
+        <a href="#video">Video Lesson</a>
+      </div>
+    </li>
+
+    <!-- Menu 3: Dropdown — More -->
+    <li>
+      <a href="#inspiration">Inspiration ▾</a>
+      <div class="dropdown-menu">
+        <a href="#inspiration">What Inspires Me</a>
+        <a href="#resources">Resources</a>
+      </div>
+    </li>
+
+    <!-- External Links -->
+    <li><a href="https://www.youtube.com/watch?v=Ef_1XqufiiU" target="_blank" rel="noopener">▶ YouTube</a></li>
+    <li><a href="PUIT25120006.pdf" target="_blank" rel="noopener">Assignment ↗</a></li>
+  </ul>
+</nav>
+
+
+<!-- ══════════════════════ SECTION 1: HOME / BIO ══════════════════════ -->
+<div id="home">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="tag">Data Communication — Final Assignment</span>
+      <h1>Hello, I'm <span>ASANTE CHRIS NANA YAW</span></h1>
+      <span class="student-id">ID: PUIT25120006</span>
+      <p>
+        I am a passionate Information Technology student with a keen interest in how data travels across networks — from early telegraph systems to modern fibre-optic highways. This page summarises my journey through Data Communication.
+      </p>
+      <div class="hero-cta">
+        <a href="#topics" class="btn btn-primary">Explore Topics</a>
+        <a href="assignment.pdf" target="_blank" rel="noopener" class="btn btn-secondary">View Assignment ↗</a>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <!-- Profile Image (SVG avatar placeholder — replace src with real photo) -->
+      <div class="profile-img-wrap">
+       <img src="IMG-20260514-WA0191.jpg" width="500" height="500">
+          <defs>
+            <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2a2a40"/>
+              <stop offset="100%" stop-color="#12121a"/>
+            </radialGradient>
+          </defs>
+          <rect width="200" height="200" fill="url(#bg)"/>
+          <!-- body -->
+          <ellipse cx="100" cy="160" rx="55" ry="40" fill="#1e1e2e"/>
+          <!-- head -->
+          <circle cx="100" cy="82" r="38" fill="#3a3a55"/>
+          <!-- face details -->
+          <circle cx="88" cy="78" r="5" fill="#e8c547" opacity="0.9"/>
+          <circle cx="112" cy="78" r="5" fill="#e8c547" opacity="0.9"/>
+          <path d="M88 98 Q100 108 112 98" stroke="#e8c547" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- collar -->
+          <path d="M72 130 L100 118 L128 130" stroke="#5bc8af" stroke-width="3" fill="none"/>
+         
+        </svg>
+      </div>
+      <dl class="profile-details">
+        <dt>Full Name</dt>
+        <dd>ASANTE CHRIS NANA YAW</dd>
+        <dt>Student ID</dt>
+        <dd>PUIT25120006</dd>
+        <dt>Programme</dt>
+        <dd>BSc INFORMATION TECHNOLOGY</dd>
+        <dt>Course</dt>
+        <dd>Data Communication</dd>
+        <dt>Passion</dt>
+        <dd>Networks, Telecommunications &amp; the Internet of Things</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ══════════════════════ SECTION 2: TOPICS ══════════════════════ -->
+<section id="topics">
+  <div class="section-label">Section 02</div>
+  <h2>What I Studied</h2>
+
+  <div class="topics-grid">
+    <div class="topic-card">
+      <span class="topic-number">01</span>
+      <h3>Introduction to Data Communication</h3>
+      <p>The fundamentals of how data is transmitted between devices, including components, direction of flow (simplex, half-duplex, full-duplex), and performance metrics such as bandwidth and throughput.</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">02</span>
+      <h3>Signals &amp; Transmission</h3>
+      <p>Analog vs. digital signals, periodic and aperiodic signals, frequency, amplitude, and phase. The concept of Fourier analysis and how composite signals carry data over a medium.</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">03</span>
+      <h3>Digital Transmission</h3>
+      <p>Line coding schemes (NRZ, RZ, Manchester), block coding, and scrambling. Converting digital data into digital signals suitable for transmission across network links.</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">04</span>
+      <h3>Analog &amp; Digital Modulation</h3>
+      <p>ASK, FSK, PSK, and QAM for analog carriers. PCM and delta modulation for digitising analog voice. The Nyquist and Shannon capacity theorems.</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">05</span>
+      <h3>Transmission Media</h3>
+      <p>Guided media (twisted-pair, coaxial, fibre-optic) and unguided media (radio, microwave, infrared). Characteristics, bandwidth, and use-cases for each medium.</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">06</span>
+      <h3>Multiplexing &amp; Spreading</h3>
+      <p>FDM, TDM, WDM, and CDMA — how multiple signals share a single channel efficiently without destructive interference.</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">07</span>
+      <h3>Error Detection &amp; Correction</h3>
+      <p>Parity checks, CRC, and Hamming codes. How redundancy is added to data to detect and correct errors introduced during transmission.</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">08</span>
+      <h3>Data Link Layer Protocols</h3>
+      <p>HDLC, PPP, and framing. Flow control mechanisms (stop-and-wait, sliding window) and error control protocols (Go-Back-N, Selective Repeat).</p>
+    </div>
+    <div class="topic-card">
+      <span class="topic-number">09</span>
+      <h3>Switching &amp; Networks</h3>
+      <p>Circuit switching, packet switching, and message switching. The trade-offs between latency, efficiency, and reliability in different network architectures.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ══════════════════════ SECTION 3: TELEGRAPH DIAGRAM ══════════════════════ -->
+<section id="telegraph">
+  <div class="section-label">Section 03</div>
+  <h2>The Telegraph — Where It All Began</h2>
+  <p style="color:var(--muted);max-width:680px;margin-bottom:2rem;">
+    The electrical telegraph, invented in the 1830s–40s, was the world's first electrical data communication system. It encoded messages as pulses of current (Morse code) and transmitted them over long copper wires — a direct ancestor of modern digital communication.
+  </p>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Simplified Telegraph Communication System</div>
+
+    <svg viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#5bc8af"/>
+        </marker>
+        <marker id="arrY" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#e8c547"/>
+        </marker>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Background grid -->
+      <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0 L0 0 0 40" fill="none" stroke="#1e1e2e" stroke-width="1"/>
+      </pattern>
+      <rect width="900" height="320" fill="url(#grid)"/>
+
+      <!-- ── SENDER SIDE ── -->
+      <!-- Operator box -->
+      <rect x="20" y="110" width="120" height="80" rx="4" fill="#1a1a26" stroke="#2a2a40" stroke-width="1.5"/>
+      <text x="80" y="140" font-family="DM Mono,monospace" font-size="11" fill="#e8c547" text-anchor="middle">OPERATOR</text>
+      <text x="80" y="158" font-family="DM Mono,monospace" font-size="9" fill="#7a7a9a" text-anchor="middle">(Sender)</text>
+      <!-- morse key icon -->
+      <rect x="55" y="165" width="50" height="12" rx="2" fill="#2a2a40"/>
+      <circle cx="80" cy="171" r="5" fill="#e8c547" opacity="0.7"/>
+
+      <!-- Key / Transmitter -->
+      <rect x="185" y="100" width="110" height="100" rx="4" fill="#1a1a26" stroke="#e8c547" stroke-width="1.5"/>
+      <text x="240" y="135" font-family="DM Mono,monospace" font-size="10" fill="#e8c547" text-anchor="middle">TELEGRAPH</text>
+      <text x="240" y="150" font-family="DM Mono,monospace" font-size="10" fill="#e8c547" text-anchor="middle">KEY</text>
+      <text x="240" y="172" font-family="DM Mono,monospace" font-size="9" fill="#7a7a9a" text-anchor="middle">(Transmitter)</text>
+      <!-- switch symbol -->
+      <line x1="215" y1="185" x2="265" y2="185" stroke="#5bc8af" stroke-width="2"/>
+      <circle cx="215" cy="185" r="3" fill="#5bc8af"/>
+      <circle cx="265" cy="185" r="3" fill="#5bc8af"/>
+      <line x1="235" y1="185" x2="250" y2="175" stroke="#5bc8af" stroke-width="2"/>
+
+      <!-- Battery -->
+      <rect x="185" y="230" width="110" height="50" rx="4" fill="#1a1a26" stroke="#2a2a40" stroke-width="1.5"/>
+      <text x="240" y="252" font-family="DM Mono,monospace" font-size="10" fill="#7a7a9a" text-anchor="middle">BATTERY</text>
+      <line x1="215" y1="262" x2="265" y2="262" stroke="#5bc8af" stroke-width="2"/>
+      <line x1="222" y1="268" x2="258" y2="268" stroke="#5bc8af" stroke-width="1"/>
+      <line x1="215" y1="256" x2="265" y2="256" stroke="#5bc8af" stroke-width="2"/>
+
+      <!-- wire battery to key -->
+      <path d="M240 230 L240 200" stroke="#5bc8af" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+      <!-- ── TRANSMISSION LINE ── -->
+      <!-- Ground return line (bottom) -->
+      <line x1="295" y1="280" x2="605" y2="280" stroke="#2a2a40" stroke-width="2" stroke-dasharray="6,4"/>
+      <text x="450" y="298" font-family="DM Mono,monospace" font-size="8" fill="#2a2a40" text-anchor="middle">GROUND RETURN</text>
+
+      <!-- Main wire -->
+      <line x1="295" y1="150" x2="605" y2="150" stroke="#5bc8af" stroke-width="2.5" marker-end="url(#arr)" filter="url(#glow)"/>
+
+      <!-- Poles -->
+      <line x1="370" y1="150" x2="370" y2="220" stroke="#3a3a55" stroke-width="3"/>
+      <ellipse cx="370" cy="222" rx="12" ry="4" fill="#2a2a40"/>
+      <circle cx="370" cy="150" r="5" fill="#e8c547" opacity="0.6"/>
+
+      <line x1="450" y1="150" x2="450" y2="220" stroke="#3a3a55" stroke-width="3"/>
+      <ellipse cx="450" cy="222" rx="12" ry="4" fill="#2a2a40"/>
+      <circle cx="450" cy="150" r="5" fill="#e8c547" opacity="0.6"/>
+
+      <line x1="530" y1="150" x2="530" y2="220" stroke="#3a3a55" stroke-width="3"/>
+      <ellipse cx="530" cy="222" rx="12" ry="4" fill="#2a2a40"/>
+      <circle cx="530" cy="150" r="5" fill="#e8c547" opacity="0.6"/>
+
+      <text x="450" y="128" font-family="DM Mono,monospace" font-size="9" fill="#5bc8af" text-anchor="middle">COPPER WIRE (SIGNAL CURRENT)</text>
+
+      <!-- Morse dot-dash animation on wire -->
+      <g>
+        <circle cx="0" cy="150" r="5" fill="#e8c547" opacity="0.9" filter="url(#glow)">
+          <animateMotion dur="2.5s" repeatCount="indefinite" path="M295,0 L600,0"/>
+          <animate attributeName="r" values="4;7;4" dur="0.4s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="0" cy="150" r="4" fill="#e8c547" opacity="0.6" filter="url(#glow)">
+          <animateMotion dur="2.5s" begin="1s" repeatCount="indefinite" path="M295,0 L600,0"/>
+        </circle>
+      </g>
+
+      <!-- ── RECEIVER SIDE ── -->
+      <!-- Sounder / Receiver -->
+      <rect x="605" y="100" width="110" height="100" rx="4" fill="#1a1a26" stroke="#c45bc8" stroke-width="1.5"/>
+      <text x="660" y="135" font-family="DM Mono,monospace" font-size="10" fill="#c45bc8" text-anchor="middle">SOUNDER</text>
+      <text x="660" y="150" font-family="DM Mono,monospace" font-size="10" fill="#c45bc8" text-anchor="middle">/ RELAY</text>
+      <text x="660" y="172" font-family="DM Mono,monospace" font-size="9" fill="#7a7a9a" text-anchor="middle">(Receiver)</text>
+      <!-- electromagnet symbol -->
+      <path d="M635 185 Q645 175 655 185 Q665 175 675 185 Q685 175 690 185" stroke="#c45bc8" stroke-width="2" fill="none"/>
+
+      <!-- Receiver operator -->
+      <rect x="760" y="110" width="120" height="80" rx="4" fill="#1a1a26" stroke="#2a2a40" stroke-width="1.5"/>
+      <text x="820" y="140" font-family="DM Mono,monospace" font-size="11" fill="#c45bc8" text-anchor="middle">OPERATOR</text>
+      <text x="820" y="158" font-family="DM Mono,monospace" font-size="9" fill="#7a7a9a" text-anchor="middle">(Receiver)</text>
+      <!-- ear symbol -->
+      <path d="M800 172 Q800 162 810 162 Q820 162 820 172 Q820 180 812 182" stroke="#c45bc8" stroke-width="2" fill="none"/>
+      <circle cx="810" cy="185" r="3" fill="#c45bc8" opacity="0.6"/>
+
+      <!-- wire sounder to receiver -->
+      <line x1="715" y1="150" x2="760" y2="150" stroke="#c45bc8" stroke-width="1.5" marker-end="url(#arrY)" stroke-dasharray="0"/>
+
+      <!-- Labels: Sender / Receiver Station -->
+      <rect x="160" y="28" width="170" height="32" rx="3" fill="#1a1a26" stroke="#e8c547" stroke-width="1"/>
+      <text x="245" y="48" font-family="DM Mono,monospace" font-size="10" fill="#e8c547" text-anchor="middle">SENDING STATION</text>
+
+      <rect x="580" y="28" width="170" height="32" rx="3" fill="#1a1a26" stroke="#c45bc8" stroke-width="1"/>
+      <text x="665" y="48" font-family="DM Mono,monospace" font-size="10" fill="#c45bc8" text-anchor="middle">RECEIVING STATION</text>
+
+      <!-- Legend -->
+      <rect x="20" y="270" width="130" height="42" rx="3" fill="#12121a" stroke="#2a2a40"/>
+      <line x1="32" y1="284" x2="60" y2="284" stroke="#5bc8af" stroke-width="2"/>
+      <text x="68" y="287" font-family="DM Mono,monospace" font-size="8" fill="#5bc8af">Signal current</text>
+      <line x1="32" y1="300" x2="60" y2="300" stroke="#2a2a40" stroke-width="2" stroke-dasharray="4,2"/>
+      <text x="68" y="303" font-family="DM Mono,monospace" font-size="8" fill="#7a7a9a">Ground return</text>
+    </svg>
+  </div>
+
+  <p style="color:var(--muted);font-size:0.9rem;margin-top:1rem;">
+    <strong style="color:var(--accent2);">How it works:</strong> The operator presses the telegraph key, completing an electrical circuit powered by the battery. The current pulse travels along the copper wire (held on insulators atop wooden poles) to the distant sounder/relay unit, which produces an audible click. Long and short key-presses encode Morse code dots and dashes, spelling out the message.
+  </p>
+</section>
+
+<hr class="divider" />
+
+<!-- ══════════════════════ SECTION 4: VIDEO ══════════════════════ -->
+<section id="video">
+  <div class="section-label">Section 04</div>
+  <h2>Video Lesson</h2>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">
+    A curated video lesson on Data Communication fundamentals — watch it right here without leaving the page.
+  </p>
+  <!-- Link 3: YouTube playing inside the tab -->
+  <div class="video-wrap">
+   <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/bC9LOAoGUI4?si=U7D8eQ5twv1eLyIp" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <p style="margin-top:1rem;font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--muted);">
+    Source: YouTube — Data Communication &amp; Networking Overview
+  </p>
+</section>
+
+<hr class="divider" />
+
+<!-- ══════════════════════ SECTION 5: INSPIRATION ══════════════════════ -->
+<section id="inspiration">
+  <div class="section-label">Section 05</div>
+  <h2>What Inspires Me</h2>
+
+  <div class="inspo-grid">
+    <blockquote class="inspo-quote">
+      "The most profound technologies are those that disappear. They weave themselves into the fabric of everyday life until they are indistinguishable from it." — Mark Weiser
+    </blockquote>
+
+    <div class="inspo-item">
+      <h3>The Internet's Invisible Infrastructure</h3>
+      <p>
+        What fascinates me most is the sheer invisibility of it all. Every WhatsApp message, every streamed song, every video call is underpinned by layers of protocols and physical signals racing at the speed of light — and most people never think twice about it. Data Communication taught me to see the invisible architecture of modern life.
+      </p>
+    </div>
+
+    <div class="inspo-item">
+      <h3>Connecting the Unconnected</h3>
+      <p>
+        Growing up in Ghana, I saw first-hand how unreliable connectivity limits opportunity. The dream of extending high-speed, reliable networks to every corner of Africa drives my passion for networking. Understanding data communication is the first step to building solutions that matter.
+      </p>
+    </div>
+
+    <div class="inspo-item">
+      <h3>Samuel Morse &amp; the Pioneer Spirit</h3>
+      <p>
+        Morse proved that long-distance instant communication was possible in 1844 with nothing more than copper wire and a battery. That same pioneering spirit — finding elegant solutions to hard problems — is what I want to bring to modern network engineering.
+      </p>
+    </div>
+
+    <div class="inspo-item">
+      <h3>Claude Shannon — Father of Information Theory</h3>
+      <p>
+        Shannon's 1948 paper mathematically defined what a "bit" of information is and set absolute limits on how much data a noisy channel can carry. His work underpins every codec, compression algorithm, and error-correction code in existence today. Pure genius.
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- ══════════════════════ RESOURCES ══════════════════════ -->
+<section id="resources">
+  <div class="section-label">Resources &amp; Links</div>
+  <h2>References &amp; Downloads</h2>
+
+  <div class="resources-list">
+    <!-- Link 1: Internal nav (section link — already in nav bar, but listed here too) -->
+    <a href="#topics" class="resource-item">
+      <div class="resource-icon">📑</div>
+      <div class="resource-info">
+        <strong>Course Topics Summary (Link 1 — Same Tab)</strong>
+        <span>Jump to the Topics section — all 9 Data Communication modules summarised on this page.</span>
+      </div>
+    </a>
+
+    <!-- Link 2: Assignment / Turnitin (opens in new tab) -->
+    <a href="PUIT25120006.pdf" target="_blank" rel="noopener" class="resource-item">
+      <div class="resource-icon">📄</div>
+      <div class="resource-info">
+        <strong>Assignment — Turnitin Copy (Link 2 — New Tab ↗)</strong>
+        <span>Download or view the submitted Data Communication assignment (PDF via Turnitin).</span>
+      </div>
+    </a>
+
+    <!-- Link 3: YouTube video new-tab version -->
+    <a href="https://www.youtube.com/watch?v=D8tPkb98Fkk" target="_blank" rel="noopener" class="resource-item">
+      <div class="resource-icon">▶</div>
+      <div class="resource-info">
+        <strong>YouTube — Data Communication Video (Link 3 — New Tab ↗)</strong>
+        <span>Open the lesson video in YouTube for full-screen or offline download.</span>
+      </div>
+    </a>
+
+    <!-- Textbook -->
+    <a href="https://www.mheducation.com/highered/product/data-communications-networking-forouzan/M9780073376226.html" target="_blank" rel="noopener" class="resource-item">
+      <div class="resource-icon">📘</div>
+      <div class="resource-info">
+        <strong>Textbook — Data Communications &amp; Networking, Forouzan</strong>
+        <span>The primary course textbook — 5th Edition, McGraw-Hill.</span>
+      </div>
+    </a>
+
+    <!-- GitHub repo placeholder -->
+    <a href="https://github.com/yourusername/data-communication-assignment" target="_blank" rel="noopener" class="resource-item">
+      <div class="resource-icon">🐙</div>
+      <div class="resource-info">
+        <strong>GitHub Repository — Data Communication Assignment</strong>
+        <span>View the source code and files for this project on GitHub.</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ══════════════════════ FOOTER ══════════════════════ -->
+<footer>
+  <p>Data Communication Assignment &mdash; Student ID: <span>PUIT25120006</span> &mdash; &copy; 2026</p>
+  <p style="margin-top:0.4rem;">Built with HTML &middot; CSS &middot; SVG &mdash; Hosted on GitHub Pages</p>
+</footer>
+
+</body>
+</html>
